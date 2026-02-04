@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Key Manager</title>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+  <style>
+    body { font-family: sans-serif; background: #0a0a0a; color: #0f0; text-align: center; padding: 50px; }
+    .card { background: #111; border: 1px solid #0f0; padding: 30px; display: inline-block; border-radius: 10px; }
+    select, button { padding: 10px; margin: 10px; border-radius: 5px; border: 1px solid #0f0; background: #222; color: #0f0; width: 200px; }
+    button { background: #0f0; color: #000; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>KEY GENERATOR</h2>
+    <select id="days">
+      <option value="1">1 DAY</option>
+      <option value="7">7 DAYS</option>
+      <option value="30">30 DAYS</option>
+    </select><br>
+    <select id="mode">
+      <option value="single">SINGLE DEVICE</option>
+      <option value="multi">UNLIMITED</option>
+    </select><br>
+    <button onclick="gen()">GENERATE & SEND</button>
+    <h3 id="res" style="color: white; margin-top: 20px;"></h3>
+  </div>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDeMilhAFzps2obP9bSfV05ONP3tjNzNqU",
+      authDomain: "arabul-7dd3a.firebaseapp.com",
+      databaseURL: "https://arabul-7dd3a-default-rtdb.firebaseio.com",
+      projectId: "arabul-7dd3a",
+      storageBucket: "arabul-7dd3a.firebasestorage.app",
+      messagingSenderId: "989816781920",
+      appId: "1:989816781920:web:48bc906e1d7c3f6e121705",
+      measurementId: "G-DYQ8NMDDSK"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    function gen() {
+      const d = document.getElementById("days").value;
+      const m = document.getElementById("mode").value;
+      const key = "LK-" + Math.random().toString(36).substr(2, 8).toUpperCase();
+      const exp = Date.now() + (d * 24 * 60 * 60 * 1000);
+      db.ref('Users/' + key).set({ status: "active", expiry: exp, deviceType: m, deviceId: "" }).then(() => {
+        document.getElementById("res").innerText = key;
+        const token = "8468086616:AAGaJtadbFCZxgu6dSer3V8i7jAEQ9k8iJM";
+        const chat = "5832371538";
+        const msg = `🆕 KEY: ${key}\n📅 DAYS: ${d}\n📱 MODE: ${m}`;
+        fetch(`https://api.telegram.org/bot${token}/sendMessage?chat_id=${chat}&text=${encodeURIComponent(msg)}`);
+      });
+    }
+  </script>
+</body>
+</html>

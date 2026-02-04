@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+    <style>
+        body { background: #000; color: #fff; text-align: center; padding: 50px; font-family: sans-serif; }
+        .box { border: 1px solid #0f0; padding: 30px; display: inline-block; border-radius: 10px; }
+        input { padding: 10px; border-radius: 5px; border: none; margin-bottom: 10px; width: 200px; text-align: center; background: #111; color: #0f0; }
+        button { background: #0f0; color: #000; border: none; padding: 10px 20px; font-weight: bold; cursor: pointer; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>ENTER KEY</h2>
+        <input type="text" id="key" placeholder="PASTE KEY">
+        <br>
+        <button onclick="login()">LOGIN</button>
+        <p id="msg"></p>
+    </div>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDeMilhAFzps2obP9bSfV05ONP3tjNzNqU",
+            authDomain: "arabul-7dd3a.firebaseapp.com",
+            databaseURL: "https://arabul-7dd3a-default-rtdb.firebaseio.com",
+            projectId: "arabul-7dd3a",
+            storageBucket: "arabul-7dd3a.firebasestorage.app",
+            messagingSenderId: "989816781920",
+            appId: "1:989816781920:web:48bc906e1d7c3f6e121705",
+            measurementId: "G-DYQ8NMDDSK"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        function login() {
+            const k = document.getElementById("key").value.trim();
+            const m = document.getElementById("msg");
+            const currentId = navigator.userAgent.substring(0, 30); 
+            db.ref('Users/' + k).once('value', (s) => {
+                if(s.exists()){
+                    const data = s.val();
+                    if(Date.now() > data.expiry){
+                        m.innerText = "EXPIRED!"; m.style.color = "red";
+                    } else if(data.deviceType === "single" && data.deviceId !== "" && data.deviceId !== currentId){
+                        m.innerText = "WRONG DEVICE!"; m.style.color = "yellow";
+                    } else {
+                        if(data.deviceType === "single") { db.ref('Users/' + k).update({ deviceId: currentId }); }
+                        window.location.href = "dashboard.html";
+                    }
+                } else { m.innerText = "INVALID KEY!"; m.style.color = "red"; }
+            });
+        }
+    </script>
+</body>
+</html>
